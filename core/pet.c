@@ -15,15 +15,17 @@ const char *pet_state(Pet *p, uint32_t now) {
 
 int pet_byte(Pet *p, Receiver *rx, char c, uint32_t now, char *reply) {
     if (c != '\n') {
-        if (c != '\r') {
-            if (rx->used >= PET_LINE-1 || c < 32 || c > 126) rx->overflow=1;
-            else rx->line[rx->used++]=c;
-        }
+        if (rx->used >= PET_LINE-1 || (c < 32 && c != '\r') || c > 126) rx->overflow=1;
+        else rx->line[rx->used++]=c;
         return 0;
     }
+    // Accept LF or a single trailing CRLF. Require both spaces.
+    if (rx->used && rx->line[rx->used-1]=='\r') --rx->used;
     char id[10]={0}, cmd[12]={0}, extra;
+    char space1,space2;
     rx->line[rx->used]=0;
-    int good = !rx->overflow && sscanf(rx->line,"PP1 %8[0-9] %10[A-Z]%c",id,cmd,&extra)==2;
+    int good = !rx->overflow && sscanf(rx->line,"PP1%c%8[0-9]%c%10[A-Z]%c",
+        &space1,id,&space2,cmd,&extra)==4 && space1==' ' && space2==' ';
     rx->used=0; rx->overflow=0;
     if (!good) return 0;
     pet_state(p,now);

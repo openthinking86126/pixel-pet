@@ -42,6 +42,7 @@ final class Controller: NSObject, NSApplicationDelegate {
     var fd:Int32 = -2
     var busy=false, online=true
     var sending: Date?
+    var destination: Int32 = 0
     var last=Date()
     var sequence=0
     func label(_ text:String,_ x:Int,_ y:Int,_ w:Int,_ size:CGFloat,_ c:NSColor,mono:Bool=false) -> NSTextField {
@@ -85,7 +86,7 @@ final class Controller: NSObject, NSApplicationDelegate {
             let next=pp_call(device,cmd)
             DispatchQueue.main.async {
                 self.busy=false;self.port.isEnabled=true;self.last=Date()
-                if cmd=="DOCK" && next>0 && !testing { self.sending=Date() }
+                if cmd=="DOCK" && next>0 { self.destination=next; self.sending=Date() }
                 else if cmd != "STATUS" { self.sending=nil }
                 self.online=next>=0
                 if self.online {self.pet.mood=next}
@@ -108,7 +109,7 @@ final class Controller: NSObject, NSApplicationDelegate {
         }
         away.isHidden = !(pet.isHidden && online)
         for (i,v) in controls.enumerated(){
-            let enabled=online && (i==0 || docked)
+            let enabled=online && sending==nil && (i==0 || docked)
             v.isEnabled=enabled
             v.layer?.backgroundColor=(i==0 && enabled ? mint : color(0x263447)).cgColor
             let text=[docked ? "Bring Dot back" : "Send to display  →","Play",pet.mood==4 ? "Wake":"Nap"][i]
@@ -145,7 +146,7 @@ final class Controller: NSObject, NSApplicationDelegate {
                 let u=min(1,Date().timeIntervalSince(start)/0.68)
                 self.pet.mood=0
                 self.pet.frame.origin=NSPoint(x:52+730*u*u,y:92+abs(sin(3*Double.pi*u))*45)
-                if u>=1 { self.sending=nil;self.pet.frame.origin=NSPoint(x:52,y:92);self.pet.mood=1;self.updateUI() }
+                if u>=1 { self.sending=nil;self.pet.frame.origin=NSPoint(x:52,y:92);self.pet.mood=self.destination;self.updateUI() }
             }
             self.pet.needsDisplay=true;self.port.isEnabled = !self.busy && self.sending==nil
             if !testing && self.online && Date().timeIntervalSince(self.last)>1.1 {self.call("STATUS")}
@@ -154,8 +155,9 @@ final class Controller: NSObject, NSApplicationDelegate {
     func check(_ cmd:String,_ value:Int32) {
         let expected:[Int32]=[0,1,3,4,2,0]
         precondition(value==expected[sequence])
-        precondition(controls[1].isEnabled == (value != 0))
-        DispatchQueue.main.asyncAfter(deadline:.now()+0.28) {
+
+        DispatchQueue.main.asyncAfter(deadline:.now()+(cmd=="DOCK" ? 0.85 : 0.28)) {
+            precondition(self.pet.mood==value && self.controls[1].isEnabled == (value != 0))
             self.root.display()
             let bitmap=self.root.bitmapImageRepForCachingDisplay(in:self.root.bounds)!
             self.root.cacheDisplay(in:self.root.bounds,to:bitmap)

@@ -12,6 +12,8 @@ static int send_line(const char *s,uint32_t now) {
     return count;
 }
 int main(void){
+    assert(!send_line("PP11DOCK\nPP1 123456789 DOCK\nPP1 1 DO\rCK\n",0));
+    assert(pet.mood==EMPTY);
     assert(!send_line("PP1 1 DO",0));
     assert(send_line("CK\r\n",1)==1 && !strcmp(reply,"PP1 1 OK ARRIVING\n"));
     assert(!strcmp(pet_state(&pet,951),"IDLE"));
