@@ -61,9 +61,20 @@ desk.paste(mac,(788,538),mac)
 for i,c in enumerate(['#ff6357','#ffbe4c','#26cd66']):d.ellipse((822+42*i,579,849+42*i,606),c)
 def desktop(f):
     out=desk.copy();d=ImageDraw.Draw(out)
+    if f>=74:
+        d.rectangle((1496,813,2210,948),'#0d1623')
+        label(d,(1517,877),'On her way…',68)
+        d.rounded_rectangle((1513,1056,2150,1162),26,'#79f3c9')
+        label(d,(1831,1108),'Sending Dot…',32,'#081d23','mm')
     u=ease((f-74)/34)
     x=890+int(u*2140);y=729+int(490*u-190*abs(math.sin(math.pi*u*3))+7*math.sin(f*.16))
     cat=pals[1 if 12<f<17 or 64<f<68 else 2 if f%44<9 else 0].resize((495,495),Image.Resampling.LANCZOS)
+    if f>=78:
+        for j in range(16):
+            z=ease((f-75-j*.87)/34)
+            xx=round(1110+z*2140); yy=round(935+490*z-190*abs(math.sin(math.pi*z*3))+39*math.sin(j*2.8))
+            rad=max(1,13-j//2)
+            d.ellipse((xx-rad,yy-rad,xx+rad,yy+rad),fill=['#82ffd3','#ffbd65','#fff0af'][j%3])
     out.paste(cat,(x,y),cat)
     if f>41:
         c=ease((f-42)/21);x=round(2500-650*c);y=round(1510-402*c)
