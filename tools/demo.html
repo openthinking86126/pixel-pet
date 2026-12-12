@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Pet • Dot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6f8ff;background:radial-gradient(ellipse at 70% 10%,#204052,#08111d 70%);font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100svh}
+main{width:min(880px,92vw);padding:32px 0}header,footer{display:flex;justify-content:space-between;align-items:center;color:#9fb9cd;gap:14px;font-size:14px}b{color:#86ecc6;letter-spacing:2px;font:600 13px monospace}h1{font-size:clamp(34px,6vw,64px);line-height:1.02;letter-spacing:-.055em;margin:48px 0 8px}p{color:#afc7da}section{display:flex;align-items:center;justify-content:space-evenly;gap:25px;margin:38px 0;min-height:285px}
+figure{margin:0;display:grid;justify-items:center;gap:18px;color:#a1b7ca;font:13px monospace;letter-spacing:1px}
+#mac{width:min(38vw,335px);height:min(27vw,232px);border-radius:14px;border:5px solid #384250;box-shadow:inset 0 0 0 6px #090d12;background:#152e3b;position:relative;display:grid;place-items:center}
+#mac:after{content:"";width:115%;height:10px;position:absolute;bottom:-8px;background:#77808a;border-radius:1px 1px 12px 12px}
+#cat{width:55%;transition:transform .45s,opacity .35s}
+.sent{transform:translateX(75%) scale(.65);opacity:0}
+#pet{padding:min(2vw,23px);border:6px solid #f3ddbb;border-radius:26px;background:#fff1da;position:relative;box-shadow:0 10px #25464c}
+#pet:before,#pet:after{content:"";position:absolute;top:-16px;left:8%;background:#ff9770;border:7px solid #fff1da;transform:rotate(45deg);width:14%;aspect-ratio:1;border-radius:20%;z-index:-1}
+#pet:after{left:auto;right:8%}#lcd{width:min(23vw,192px);display:block;border-radius:10px;outline:5px solid #172431;image-rendering:pixelated}
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}button{font:600 16px system-ui;color:#f3ffff;background:#23394e;border:0;border-radius:14px;padding:16px 25px;cursor:pointer}button:first-child{background:#86ecc6;color:#10212a}button:disabled{opacity:.44;cursor:default}
+footer{margin-top:58px}a{color:#86ecc6}output{color:#fae4b9} @media(max-width:590px){section{min-height:170px}button{padding:12px 14px;font-size:14px}}
+</style>
+<main><header><b>01 &nbsp; PIXEL PET</b><span>Offline preview</span></header>
+<h1>Meet Dot.</h1><p>Give a desktop cat a tiny home on an ESP32-S3.</p>
+<section><figure><div id="mac"><img id="cat" alt="Dot the orange cat" src="data:image/png;base64,CAT_DATA"></div>MAC</figure>
+<figure><div id="pet"><img id="lcd" alt="Simulated color LCD"></div>ESP32-S3</figure></section>
+<nav><button id="move">Send to display →</button><button id="play" disabled>Play</button><button id="nap" disabled>Nap</button></nav>
+<footer><output aria-live="polite">Dot is on your Mac.</output><a href="https://github.com/openthinking86126/pixel-pet">Build your own ↗</a></footer></main>
+<script>
+const frames=SPRITE_DATA,el=id=>document.getElementById(id)
+let mode=0,timer
+function show(n){
+ clearTimeout(timer);mode=n
+ el('lcd').src='data:image/png;base64,'+frames[n]
+ el('cat').classList.toggle('sent',n!==0)
+ el('move').textContent=n?'← Bring Dot back':'Send to display →'
+ el('play').disabled=el('nap').disabled=!n
+ el('nap').textContent=n===4?'Wake':'Nap'
+ document.querySelector('output').textContent=['Dot is on your Mac.','Landing…','On the display.','Play time!','Taking a nap.'][n]
+ if(n===1||n===3)timer=setTimeout(()=>show(2),n===1?960:1760)
+}
+el('move').onclick=()=>show(mode?0:1)
+el('play').onclick=()=>show(3)
+el('nap').onclick=()=>show(mode===4?2:4)
+show(0)
+</script></html>
